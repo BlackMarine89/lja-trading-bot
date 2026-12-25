@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Intelligence Platform</title>
+<link rel="stylesheet" href="/intel/static/platform.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Jarvis <span>Intelligence</span></div>
+    <span class="role-pill" id="role_badge">—</span>
+    <nav class="nav">
+      <a href="/intel/investor">Investor</a>
+      <a href="/intel/opportunity">Opportunities</a>
+      <a href="/intel/client">Portfolio</a>
+      <a href="/">Command Center</a>
+    </nav>
+  </div>
+
+  <div class="landing-hero">
+    <h1>Trading intelligence, layered for every audience</h1>
+    <p class="sub">Market conviction · sector rotation · capital flow · AI-ranked opportunities · transparent client portfolio</p>
+    <div id="hero_jis" class="score-card" style="max-width:640px;margin:20px auto;text-align:left"></div>
+    <p class="sub" id="load_err"></p>
+  </div>
+
+  <div class="landing-grid">
+    <div class="layer-card">
+      <span class="tag">LAYER A</span><span class="tag">PUBLIC</span>
+      <h3>Investor Intelligence</h3>
+      <p class="sub">Is now a good time to deploy capital? Market conviction, sector rotation, capital flow, and news — without execution details.</p>
+      <div class="cta-row"><a class="btn" href="/intel/investor">Open Investor Dashboard</a></div>
+    </div>
+    <div class="layer-card">
+      <span class="tag">LAYER B</span><span class="tag">SUBSCRIBER</span>
+      <h3>Opportunity Intelligence</h3>
+      <p class="sub">Top-ranked assets, AI watchlist, sector leaders, and risk radar — actionable intelligence without trading through Jarvis.</p>
+      <div class="cta-row"><a class="btn" href="/intel/opportunity">Open Opportunity Dashboard</a></div>
+    </div>
+    <div class="layer-card">
+      <span class="tag">LAYER C</span><span class="tag">CLIENT</span>
+      <h3>Client Portfolio</h3>
+      <p class="sub">What is my money doing? Positions, health scores, trade history, and AI decision explanations for every action.</p>
+      <div class="cta-row"><a class="btn" href="/intel/client">Open Client Dashboard</a></div>
+    </div>
+    <div class="layer-card">
+      <span class="tag">LAYER D</span><span class="tag">OPERATOR</span>
+      <h3>Internal Command Center</h3>
+      <p class="sub">Full forensic observability — audit triggers, ML, shadow, hard stop forensics. Existing 16-tab dashboard unchanged.</p>
+      <div class="cta-row"><a class="btn ghost" href="/">Open Command Center</a></div>
+    </div>
+  </div>
+
+  <div class="footer">Jarvis Intelligence Platform · reads bot state only · zero exchange API · <span id="data_age">—</span></div>
+</div>
+<script src="/intel/static/platform.js"></script>
+<script>
+JarvisPlatform.startPolling(async () => {
+  const me = await JarvisPlatform.api('/intel/api/me');
+  JarvisPlatform.setRoleBadge(me);
+  const jis = await JarvisPlatform.api('/intel/api/intelligence-score');
+  JarvisPlatform.renderJIS(document.getElementById('hero_jis'), jis);
+  const age = document.getElementById('data_age');
+  if (age) age.textContent = 'updated ' + new Date().toLocaleTimeString();
+}, 5000);
+</script>
+</body>
+</html>

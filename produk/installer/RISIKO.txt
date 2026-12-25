@@ -1,0 +1,100 @@
+PENGUNGKAPAN RISIKO DAN KETENTUAN PENGGUNAAN
+LJA Trading Bot
+
+Baca seluruhnya sebelum memasang. Dengan memasang perangkat lunak ini
+Anda menyatakan telah membaca dan memahami isi dokumen ini.
+
+
+1. SIFAT PERANGKAT LUNAK
+
+Ini adalah perangkat lunak perdagangan otomatis. Setelah dihubungkan ke
+akun bursa Anda, ia menempatkan dan menutup posisi tanpa persetujuan Anda
+untuk setiap transaksi.
+
+Anda tetap pemilik dan penanggung jawab penuh atas akun bursa Anda.
+
+
+2. STATUS STRATEGI
+
+Yang Anda peroleh adalah perangkat lunak, bukan strategi yang dijamin
+menguntungkan. Ketahui hal berikut sebelum memakainya:
+
+  a. STRATEGI BAWAAN BELUM TERBUKTI MENGUNTUNGKAN.
+     Perlakukan strategi dan setelan bawaan sebagai contoh. Uji dan
+     sesuaikan sendiri sebelum dipakai.
+
+  b. BELUM TERVALIDASI DENGAN UANG SUNGGUHAN.
+     Mode simulasi dan akun demo tidak mencerminkan seluruh kondisi
+     pasar nyata.
+
+  c. HASIL SANGAT BERGANTUNG KONDISI PASAR DAN SETELAN.
+     Aturan yang sama dapat memberi hasil sangat berbeda pada waktu
+     yang berbeda, termasuk kerugian.
+
+Tidak ada klaim keuntungan yang dibuat, tersirat maupun tersurat.
+
+
+3. TIDAK ADA JAMINAN HASIL
+
+Kinerja masa lalu, baik dari simulasi maupun perdagangan nyata, tidak
+menjamin hasil di masa depan. Anda dapat kehilangan seluruh modal.
+
+Perdagangan mata uang kripto sangat berisiko dan tidak cocok untuk semua
+orang. Jangan gunakan dana pinjaman, dana darurat, atau dana yang Anda
+butuhkan untuk keperluan hidup.
+
+
+4. BUKAN NASIHAT KEUANGAN
+
+Perangkat lunak ini dan seluruh dokumentasinya tidak merupakan nasihat
+keuangan, nasihat investasi, maupun ajakan untuk membeli atau menjual
+aset apa pun. Pembuat program bukan penasihat keuangan berlisensi.
+
+Perhatikan bahwa penggunaan perangkat perdagangan
+otomatis diatur secara berbeda di tiap negara. Anda bertanggung jawab
+memastikan penggunaannya sah di yurisdiksi Anda.
+
+
+5. KEAMANAN KUNCI API
+
+Perangkat lunak ini akan MENOLAK kunci API yang memiliki izin penarikan
+dana. Gunakan kunci dengan izin perdagangan saja.
+
+Kunci Anda disimpan di Windows Credential Manager, terenkripsi oleh
+sistem operasi, dan tidak pernah ditulis ke berkas teks biasa. Kunci
+tidak pernah dikirim ke mana pun selain ke bursa Bybit.
+
+Pembuat program tidak pernah memiliki akses ke kunci API Anda.
+
+
+6. MODE SIMULASI DIWAJIBKAN LEBIH DULU
+
+Mode uang sungguhan terkunci sampai Anda menjalankan mode simulasi
+selama jangka waktu dan jumlah transaksi minimum tertentu.
+
+Ini bukan jaminan keamanan dan bukan tanda bahwa perangkat lunak sudah
+tervalidasi. Tujuannya hanya memastikan Anda sempat melihat bagaimana
+perangkat lunak ini berperilaku sebelum mempertaruhkan uang.
+
+
+7. BATASAN TANGGUNG JAWAB
+
+Sejauh diizinkan hukum yang berlaku, pembuat program tidak bertanggung jawab
+atas kerugian perdagangan, kehilangan keuntungan, kehilangan data, atau
+kerugian tidak langsung lain yang timbul dari penggunaan perangkat lunak
+ini.
+
+Perangkat lunak disediakan "SEBAGAIMANA ADANYA", tanpa jaminan dalam
+bentuk apa pun.
+
+
+8. TANGGUNG JAWAB ANDA
+
+  - Memantau akun Anda sendiri secara berkala.
+  - Memastikan penggunaan perangkat lunak ini sah di wilayah Anda.
+  - Melaporkan dan membayar pajak yang timbul dari aktivitas Anda.
+  - Menjaga kerahasiaan kunci API Anda.
+
+
+Jika Anda tidak menyetujui ketentuan ini, jangan pasang perangkat lunak
+ini.

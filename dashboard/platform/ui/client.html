@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Client Portfolio</title>
+<link rel="stylesheet" href="/intel/static/platform.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Jarvis <span>Portfolio</span></div>
+    <span class="role-pill" id="role_badge">—</span>
+    <nav class="nav">
+      <a href="/intel">Home</a>
+      <a href="/intel/investor">Investor</a>
+      <a href="/intel/opportunity">Opportunities</a>
+    </nav>
+    <span class="sub" id="data_age" style="margin-left:auto">—</span>
+  </div>
+
+  <div class="kpis" id="port_kpis">
+    <div class="card"><div class="lbl">Equity</div><div class="val num" id="p_eq">—</div></div>
+    <div class="card"><div class="lbl">Total PnL</div><div class="val num" id="p_pnl">—</div></div>
+    <div class="card"><div class="lbl">PnL %</div><div class="val num" id="p_pnlpct">—</div></div>
+    <div class="card"><div class="lbl">Positions</div><div class="val num" id="p_n">—</div></div>
+    <div class="card"><div class="lbl">Portfolio health</div><div class="val num" id="p_health">—</div></div>
+    <div class="card"><div class="lbl">Win rate</div><div class="val num" id="p_wr">—</div></div>
+  </div>
+  <p class="sub" id="load_err"></p>
+
+  <div class="tabs" id="tabbar">
+    <button class="tab active" data-v="portfolio">Portfolio</button>
+    <button class="tab" data-v="positions">Open Positions</button>
+    <button class="tab" data-v="history">Trade History</button>
+    <button class="tab" data-v="health">Position Health</button>
+    <button class="tab" data-v="decisions">AI Decisions</button>
+  </div>
+
+  <div class="view active" id="v-portfolio">
+    <div class="panel"><div class="ptitle">What is my money doing?</div>
+      <p class="sub">Transparent portfolio view with AI explanations for every action.</p>
+      <div class="grid2">
+        <div><div class="lbl">Realized PnL</div><div class="val num" id="p_real">—</div></div>
+        <div><div class="lbl">Unrealized PnL</div><div class="val num" id="p_unreal">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="v-positions">
+    <div class="panel"><div class="ptitle">Open positions</div>
+      <table><thead><tr>
+        <th class="l">Pair</th><th class="l">Sector</th><th>Entry</th><th>Last</th><th>PnL%</th>
+        <th class="l">Strategy</th><th class="l">Health</th>
+      </tr></thead><tbody id="pos_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-history">
+    <div class="panel"><div class="ptitle">Closed trades (7d)</div>
+      <table><thead><tr>
+        <th class="l">Pair</th><th>PnL USDT</th><th>PnL%</th><th class="l">Exit</th><th>Hold</th>
+      </tr></thead><tbody id="hist_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-health">
+    <div class="panel"><div class="ptitle">Position Health Engine</div>
+      <table><thead><tr>
+        <th class="l">Pair</th><th>Score</th><th class="l">Recommendation</th><th>Trend</th><th>Sector</th><th>Risk</th>
+      </tr></thead><tbody id="health_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-decisions">
+    <div class="panel"><div class="ptitle">AI Reasoning — every action explained</div>
+      <div id="decisions_list"></div></div>
+  </div>
+</div>
+<script src="/intel/static/platform.js"></script>
+<script>
+JarvisPlatform.bindTabs(document.getElementById('tabbar'));
+
+function renderClient(d) {
+  if (d.error) {
+    document.getElementById('load_err').textContent = d.error + ' (client token required for VPS/SaaS)';
+    return;
+  }
+  const p = d.portfolio || {};
+  document.getElementById('p_eq').textContent = JarvisPlatform.f(p.equity_quote, 2);
+  document.getElementById('p_pnl').textContent = JarvisPlatform.f(p.true_pnl_quote, 2);
+  document.getElementById('p_pnlpct').textContent = JarvisPlatform.pct(p.true_pnl_pct);
+  document.getElementById('p_n').textContent = p.position_count ?? '—';
+  const rs = p.realized_stats || {};
+  document.getElementById('p_wr').textContent = rs.win_rate != null ? JarvisPlatform.f(rs.win_rate, 1) + '%' : '—';
+  document.getElementById('p_real').textContent = JarvisPlatform.f(d.portfolio?.true_pnl_quote, 2);
+
+  const ph = d.position_health || {};
+  document.getElementById('p_health').textContent = JarvisPlatform.f(ph.portfolio_health_avg, 1);
+
+  const healthMap = {};
+  (ph.positions || []).forEach((h) => { healthMap[h.pair] = h; });
+
+  JarvisPlatform.renderTable(document.getElementById('pos_tb'), d.positions || [], [
+    { key: 'pair', align: 'l' },
+    { key: 'sector', align: 'l' },
+    { key: 'entry_price', fmt: (v, r) => JarvisPlatform.f(v || r.avg_entry, 4) },
+    { key: 'last_price', fmt: (v) => JarvisPlatform.f(v, 4) },
+    { key: 'pnl_pct', fmt: (v) => JarvisPlatform.pct(v), cls: (r) => (+r.pnl_pct >= 0 ? 'up' : 'down') },
+    { key: 'strategy_name', align: 'l' },
+    { key: 'pair', align: 'l', fmt: (v) => {
+      const h = healthMap[v];
+      return h ? h.recommendation + ' (' + JarvisPlatform.f(h.position_health_score, 0) + ')' : '—';
+    }},
+  ]);
+
+  JarvisPlatform.renderTable(document.getElementById('health_tb'), ph.positions || [], [
+    { key: 'pair', align: 'l' },
+    { key: 'position_health_score', fmt: (v) => JarvisPlatform.f(v, 1) },
+    { key: 'recommendation', align: 'l' },
+    { key: 'subscores', fmt: (v) => v ? JarvisPlatform.f(v.trend_health, 0) : '—' },
+    { key: 'subscores', fmt: (v) => v ? JarvisPlatform.f(v.sector_health, 0) : '—' },
+    { key: 'subscores', fmt: (v) => v ? JarvisPlatform.f(v.risk_health, 0) : '—' },
+  ]);
+
+  const hist = d.history || {};
+  const trades = hist.trades || hist.closed || [];
+  JarvisPlatform.renderTable(document.getElementById('hist_tb'), trades.slice(0, 30), [
+    { key: 'pair', align: 'l' },
+    { key: 'pnl_quote', fmt: (v, r) => JarvisPlatform.f(v || r.pnl_usdt, 2) },
+    { key: 'pnl_pct', fmt: (v) => JarvisPlatform.pct(v) },
+    { key: 'exit_reason', align: 'l' },
+    { key: 'hold_minutes', fmt: (v) => v != null ? v + 'm' : '—' },
+  ]);
+
+  const dec = d.decisions || {};
+  JarvisPlatform.renderReasoning(document.getElementById('decisions_list'), dec.decisions || []);
+}
+
+JarvisPlatform.startPolling(() => JarvisPlatform.bootstrapLayer('/intel/api/client/bundle', renderClient), 4000);
+</script>
+</body>
+</html>

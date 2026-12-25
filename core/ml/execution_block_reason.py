@@ -1,0 +1,33 @@
+"""
+Explicit execution blocker enums — no silent allow=False.
+"""
+
+from __future__ import annotations
+
+from enum import Enum
+
+
+class BlockReason(str, Enum):
+    """Final or stage-specific rejection reason."""
+
+    ALLOW = "ALLOW"
+    BLOCK_BTC_BEARISH = "BLOCK_BTC_BEARISH"
+    BLOCK_THRESHOLD = "BLOCK_THRESHOLD"
+    BLOCK_POLICY_GATE = "BLOCK_POLICY_GATE"
+    BLOCK_SHADOW_DISABLED = "BLOCK_SHADOW_DISABLED"
+    BLOCK_EXPLORATION_DISABLED = "BLOCK_EXPLORATION_DISABLED"
+    BLOCK_VOLATILITY = "BLOCK_VOLATILITY"
+    BLOCK_LIQUIDITY = "BLOCK_LIQUIDITY"
+    BLOCK_COOLDOWN = "BLOCK_COOLDOWN"
+    BLOCK_EUPHORIA = "BLOCK_EUPHORIA"
+    BLOCK_REGIME = "BLOCK_REGIME"
+    BLOCK_VETO = "BLOCK_VETO"
+    BLOCK_QUOTA = "BLOCK_QUOTA"
+    BLOCK_GOVERNANCE = "BLOCK_GOVERNANCE"
+    BLOCK_OPEN_FAILED = "BLOCK_OPEN_FAILED"
+    BLOCK_QUEUE_EMPTY = "BLOCK_QUEUE_EMPTY"
+    BLOCK_PAIR_ALREADY_OPEN = "BLOCK_PAIR_ALREADY_OPEN"
+    BLOCK_UNKNOWN = "BLOCK_UNKNOWN"
+
+    def is_block(self) -> bool:
+        return self != BlockReason.ALLOW

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Opportunity Intelligence</title>
+<link rel="stylesheet" href="/intel/static/platform.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Jarvis <span>Opportunities</span></div>
+    <span class="role-pill" id="role_badge">—</span>
+    <nav class="nav">
+      <a href="/intel">Home</a>
+      <a href="/intel/investor">Investor</a>
+      <a href="/intel/client">Portfolio</a>
+    </nav>
+    <span class="sub" id="data_age" style="margin-left:auto">—</span>
+  </div>
+
+  <div class="hero-score">
+    <div class="score-card" id="jis_card"></div>
+    <div class="panel">
+      <div class="ptitle">Where is money flowing?</div>
+      <p class="sub">Subscriber intelligence — ranked opportunities without execution access.</p>
+      <div class="kpis">
+        <div class="card"><div class="lbl">Pool scanned</div><div class="val num" id="pool_n">—</div></div>
+        <div class="card"><div class="lbl">Market conviction</div><div class="val num" id="mc_n">—</div></div>
+        <div class="card"><div class="lbl">Risk radar</div><div class="val" id="risk_lvl" style="font-size:15px">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabbar">
+    <button class="tab active" data-v="scanner">Opportunity Scanner</button>
+    <button class="tab" data-v="watchlist">AI Watchlist</button>
+    <button class="tab" data-v="ranked">Top Ranked</button>
+    <button class="tab" data-v="leaders">Sector Leaders</button>
+    <button class="tab" data-v="risk">Risk Radar</button>
+  </div>
+  <p class="sub" id="load_err"></p>
+
+  <div class="view active" id="v-scanner">
+    <div class="panel"><div class="ptitle">Screening funnel</div><div class="kpis" id="funnel"></div></div>
+    <div class="panel"><div class="ptitle">Deep candidates (sample)</div>
+      <table><thead><tr><th class="l">Pair</th><th>Score</th><th class="l">Regime</th><th class="l">Sector</th></tr></thead><tbody id="scan_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-watchlist">
+    <div class="panel"><div class="ptitle">AI Watchlist</div>
+      <table><thead><tr><th class="l">Pair</th><th>On board</th><th>Score</th><th class="l">Sector</th></tr></thead><tbody id="watch_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-ranked">
+    <div class="panel"><div class="ptitle">Top Opportunities</div>
+      <table><thead><tr><th>Rank</th><th class="l">Asset</th><th>Score</th><th class="l">Sector</th><th>Conviction</th><th>Risk</th></tr></thead><tbody id="opp_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-leaders">
+    <div class="panel"><div class="ptitle">Sector Leaders</div>
+      <table><thead><tr><th>#</th><th class="l">Sector</th><th>Score</th><th class="l">Leader</th><th>24h%</th></tr></thead><tbody id="lead_tb"></tbody></table></div>
+    <div class="panel"><div class="ptitle">Sector Commander (health)</div>
+      <table><thead><tr><th class="l">Sector</th><th>Health</th></tr></thead><tbody id="sc_tb"></tbody></table></div>
+  </div>
+
+  <div class="view" id="v-risk">
+    <div class="kpis">
+      <div class="card"><div class="lbl">Risk score</div><div class="val num" id="rr_score">—</div></div>
+      <div class="card"><div class="lbl">Sentiment</div><div class="val" id="rr_sent" style="font-size:15px">—</div></div>
+      <div class="card"><div class="lbl">BTC bias</div><div class="val" id="rr_btc" style="font-size:15px">—</div></div>
+    </div>
+    <div class="panel"><div class="ptitle">Active warnings</div><div id="rr_warn" class="sub">—</div></div>
+  </div>
+</div>
+<script src="/intel/static/platform.js"></script>
+<script>
+JarvisPlatform.bindTabs(document.getElementById('tabbar'));
+
+function renderOpportunity(d) {
+  if (d.error) {
+    document.getElementById('load_err').textContent = d.error + ' (subscriber token required for VPS/SaaS)';
+    return;
+  }
+  const jis = d.jarvis_intelligence_score || {};
+  JarvisPlatform.renderJIS(document.getElementById('jis_card'), jis);
+  const top = d.top_opportunities || {};
+  document.getElementById('pool_n').textContent = top.candidate_pool ?? '—';
+  document.getElementById('mc_n').textContent = JarvisPlatform.f(top.market_conviction, 1);
+  JarvisPlatform.renderTable(document.getElementById('opp_tb'), top.opportunities || [], [
+    { key: 'rank' },
+    { key: 'asset', align: 'l' },
+    { key: 'score', fmt: (v) => JarvisPlatform.f(v, 1) },
+    { key: 'sector', align: 'l' },
+    { key: 'conviction', fmt: (v) => JarvisPlatform.f(v, 0) },
+    { key: 'risk', align: 'l', cls: (r) => r.risk === 'HIGH' ? 'down' : '' },
+  ]);
+
+  const wl = d.watchlist || {};
+  JarvisPlatform.renderTable(document.getElementById('watch_tb'), wl.watchlist || [], [
+    { key: 'pair', align: 'l' },
+    { key: 'on_opportunity_board', fmt: (v) => v ? '✓' : '—' },
+    { key: 'score', fmt: (v) => v != null ? JarvisPlatform.f(v, 1) : '—' },
+    { key: 'sector', align: 'l', fmt: (v) => v || '—' },
+  ]);
+
+  const leaders = d.sector_leaders || {};
+  JarvisPlatform.renderTable(document.getElementById('lead_tb'), leaders.leaders || [], [
+    { key: 'rank' },
+    { key: 'sector', align: 'l' },
+    { key: 'score', fmt: (v) => JarvisPlatform.f(v, 1) },
+    { key: 'leader_pair', align: 'l' },
+    { key: 'leader_r24h_pct', fmt: (v) => JarvisPlatform.pct(v) },
+  ]);
+
+  const sc = d.sector_commander || {};
+  const sectors = sc.rankings || sc.sectors || {};
+  const scRows = Array.isArray(sectors) ? sectors : Object.entries(sectors).map(([k, v]) => ({
+    sector: k, health: (v && v.health_score) || v,
+  }));
+  JarvisPlatform.renderTable(document.getElementById('sc_tb'), scRows.slice(0, 12), [
+    { key: 'sector', align: 'l', fmt: (v, r) => v || r.name || '—' },
+    { key: 'health', fmt: (v, r) => JarvisPlatform.f(v || r.score, 1) },
+  ]);
+
+  const rr = d.risk_radar || {};
+  document.getElementById('rr_score').textContent = JarvisPlatform.f(rr.risk_score, 1);
+  document.getElementById('rr_sent').textContent = rr.sentiment || '—';
+  document.getElementById('rr_btc').textContent = rr.btc_bias || '—';
+  document.getElementById('risk_lvl').textContent = (rr.warnings || []).length ? 'ELEVATED' : 'NORMAL';
+  document.getElementById('rr_warn').innerHTML = (rr.warnings || []).map((w) =>
+    `<div><span class="tag">${w.level}</span> ${w.message}</div>`).join('') || 'No active warnings';
+
+  JarvisPlatform.api('/intel/api/opportunity/scanner').then((scan) => {
+    const funnel = scan.funnel || scan.scanner_funnel || {};
+    document.getElementById('funnel').innerHTML = Object.entries(funnel).map(([k, v]) =>
+      `<div class="card"><div class="lbl">${k}</div><div class="val num">${v}</div></div>`).join('') || '<span class="sub">—</span>';
+    const cands = scan.ranked_candidates || scan.display_candidates || [];
+    JarvisPlatform.renderTable(document.getElementById('scan_tb'), cands.slice(0, 15), [
+      { key: 'pair', align: 'l' },
+      { key: 'market_score', fmt: (v) => JarvisPlatform.f(v, 3) },
+      { key: 'regime', align: 'l' },
+      { key: 'sector', align: 'l' },
+    ]);
+  }).catch(() => {});
+}
+
+JarvisPlatform.startPolling(() => JarvisPlatform.bootstrapLayer('/intel/api/opportunity/bundle', renderOpportunity), 4000);
+</script>
+</body>
+</html>

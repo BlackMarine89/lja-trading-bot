@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="Anthropic Claude">
+  <rect x="2" y="2" width="20" height="20" rx="6" fill="#F4E8DF"/>
+  <circle cx="9" cy="10.5" r="1.35" fill="#2D241F"/>
+  <circle cx="15" cy="10.5" r="1.35" fill="#2D241F"/>
+  <path d="M8.5 14.2c1.2 1.4 2.3 1.6 3.5 1.6s2.3-.2 3.5-1.6" fill="none" stroke="#2D241F" stroke-width="1.2" stroke-linecap="round"/>
+  <path fill="#D97757" d="M12 4.5c-2.8 0-4.5 2.4-4.2 5.1.2 1.8 1.6 3.2 3.4 3.5 1.2.2 2.4-.1 3.4-.9" opacity=".35"/>
+</svg>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Investor Intelligence</title>
+<link rel="stylesheet" href="/intel/static/platform.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">Jarvis <span>Investor</span></div>
+    <span class="role-pill" id="role_badge">—</span>
+    <nav class="nav">
+      <a href="/intel">Home</a>
+      <a href="/intel/opportunity">Opportunities</a>
+      <a href="/intel/client">Portfolio</a>
+    </nav>
+    <span class="sub" id="data_age" style="margin-left:auto">—</span>
+  </div>
+
+  <div class="hero-score">
+    <div class="score-card" id="jis_card"></div>
+    <div class="panel">
+      <div class="ptitle">Capital deployment</div>
+      <div id="deploy_rec" class="sub">—</div>
+      <div class="kpis" style="margin-top:12px">
+        <div class="card"><div class="lbl">Market state</div><div class="val" id="mc_state" style="font-size:16px">—</div></div>
+        <div class="card"><div class="lbl">Conviction</div><div class="val num" id="mc_score">—</div></div>
+        <div class="card"><div class="lbl">Flow bias</div><div class="val" id="cf_bias" style="font-size:16px">—</div></div>
+        <div class="card"><div class="lbl">Macro risk</div><div class="val" id="ni_macro" style="font-size:16px">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabbar">
+    <button class="tab active" data-v="overview">Market Overview</button>
+    <button class="tab" data-v="conviction">Market Conviction</button>
+    <button class="tab" data-v="sector">Sector Rotation</button>
+    <button class="tab" data-v="flow">Capital Flow</button>
+    <button class="tab" data-v="news">News Intelligence</button>
+  </div>
+  <p class="sub" id="load_err"></p>
+
+  <div class="view active" id="v-overview">
+    <div class="panel"><div class="ptitle">Primary question</div><p><strong>Is now a good time to deploy capital?</strong></p>
+      <p class="sub" id="overview_answer">—</p></div>
+    <div class="grid2">
+      <div class="panel"><div class="ptitle">Market breadth & sentiment</div><div class="kv" id="prot_kv"></div></div>
+      <div class="panel"><div class="ptitle">Sector strength (top 5)</div><table><thead><tr><th class="l">Sector</th><th>Strength</th></tr></thead><tbody id="sec_top"></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="view" id="v-conviction">
+    <div class="panel"><div class="ptitle">Input scores</div>
+      <table><thead><tr><th class="l">Input</th><th>Score</th></tr></thead><tbody id="mc_inputs"></tbody></table></div>
+    <div class="panel"><div class="ptitle">Recommendation</div><pre class="sub" id="mc_rec" style="white-space:pre-wrap">—</pre></div>
+  </div>
+
+  <div class="view" id="v-sector">
+    <div class="panel"><div class="ptitle">Sector strength ranking</div>
+      <table><thead><tr><th>Rank</th><th class="l">Sector</th><th>Strength</th></tr></thead><tbody id="sr_rank"></tbody></table></div>
+    <div class="panel"><div class="ptitle">Rotation</div><div class="sub" id="sr_rot">—</div></div>
+  </div>
+
+  <div class="view" id="v-flow">
+    <div class="kpis">
+      <div class="card"><div class="lbl">Flow confidence</div><div class="val num" id="cf_conf">—</div></div>
+      <div class="card"><div class="lbl">Bias</div><div class="val" id="cf_bias2" style="font-size:16px">—</div></div>
+    </div>
+    <div class="panel"><div class="ptitle">Sector ranking</div>
+      <table><thead><tr><th>#</th><th class="l">Sector</th><th>Score</th><th>Label</th></tr></thead><tbody id="cf_rank"></tbody></table></div>
+    <div class="panel"><div class="ptitle">Brief</div><pre class="sub" id="cf_brief" style="white-space:pre-wrap">—</pre></div>
+  </div>
+
+  <div class="view" id="v-news">
+    <div class="grid2">
+      <div class="panel"><div class="ptitle">Sector heatmap</div><table><thead><tr><th class="l">Sector</th><th>Score</th><th>Trend</th></tr></thead><tbody id="ni_sectors"></tbody></table></div>
+      <div class="panel"><div class="ptitle">Narrative momentum</div><table><thead><tr><th class="l">Narrative</th><th>Strength</th></tr></thead><tbody id="ni_narr"></tbody></table></div>
+    </div>
+    <div class="panel"><div class="ptitle">Intelligence brief</div><pre class="sub" id="ni_brief" style="white-space:pre-wrap">—</pre></div>
+  </div>
+</div>
+<script src="/intel/static/platform.js"></script>
+<script>
+JarvisPlatform.bindTabs(document.getElementById('tabbar'));
+
+function renderInvestor(d) {
+  const jis = d.jarvis_intelligence_score || {};
+  JarvisPlatform.renderJIS(document.getElementById('jis_card'), jis);
+  const mc = d.market_conviction || {};
+  document.getElementById('mc_state').textContent = mc.market_state || '—';
+  document.getElementById('mc_score').textContent = JarvisPlatform.f(mc.market_conviction_score, 1);
+  document.getElementById('deploy_rec').textContent = mc.capital_deploy_recommendation || jis.interpretation || '—';
+  document.getElementById('overview_answer').textContent = mc.should_deploy_capital
+    ? 'Conditions support selective deployment. Monitor conviction and macro windows.'
+  : 'Reduce deployment pace. Favor defense and high-conviction setups only.';
+
+  const cf = d.capital_flow || {};
+  document.getElementById('cf_bias').textContent = cf.flow_bias || '—';
+  document.getElementById('cf_bias2').textContent = cf.flow_bias || '—';
+  document.getElementById('cf_conf').textContent = JarvisPlatform.f(cf.flow_confidence, 0);
+  const ranking = (cf.ranking && cf.ranking.ranking) || [];
+  JarvisPlatform.renderTable(document.getElementById('cf_rank'), ranking.slice(0, 10), [
+    { fmt: (_, __, i) => i + 1 },
+    { key: 'sector', align: 'l' },
+    { key: 'score', fmt: (v) => JarvisPlatform.f(v, 1) },
+    { key: 'label', align: 'l' },
+  ]);
+  const brief = cf.brief;
+  document.getElementById('cf_brief').textContent = typeof brief === 'string' ? brief : JSON.stringify(brief || {}, null, 2);
+
+  const sr = d.sector_rotation || {};
+  const strengths = sr.strength_by_sector || {};
+  const secRows = Object.entries(strengths).map(([k, v]) => ({ sector: k, strength: (+v <= 1 ? +v * 100 : +v) }))
+    .sort((a, b) => b.strength - a.strength);
+  JarvisPlatform.renderTable(document.getElementById('sec_top'), secRows.slice(0, 5), [
+    { key: 'sector', align: 'l' },
+    { key: 'strength', fmt: (v) => JarvisPlatform.f(v, 1) },
+  ]);
+  JarvisPlatform.renderTable(document.getElementById('sr_rank'), secRows, [
+    { fmt: (_, __, i) => i + 1 },
+    { key: 'sector', align: 'l' },
+    { key: 'strength', fmt: (v) => JarvisPlatform.f(v, 1) },
+  ]);
+  document.getElementById('sr_rot').textContent = (sr.rotation_events || []).slice(-3).map((e) => JSON.stringify(e)).join(' · ') || '—';
+
+  const ni = d.news_intelligence || {};
+  const macro = ni.macro_risk || {};
+  document.getElementById('ni_macro').textContent = (macro.risk_level || '—') + (macro.next_event ? ' · ' + macro.next_event : '');
+  JarvisPlatform.renderTable(document.getElementById('ni_sectors'), ni.sector_heatmap || [], [
+    { key: 'sector', align: 'l' },
+    { key: 'score' },
+    { key: 'arrow', align: 'l' },
+  ]);
+  JarvisPlatform.renderTable(document.getElementById('ni_narr'), ni.narrative_momentum || [], [
+    { key: 'label', align: 'l' },
+    { key: 'strength', align: 'l' },
+  ]);
+  const nb = ni.brief;
+  document.getElementById('ni_brief').textContent = typeof nb === 'object' ? JSON.stringify(nb, null, 2) : (nb || '—');
+
+  const prot = d.protection_summary || {};
+  document.getElementById('prot_kv').innerHTML = `
+    <div class="sub">Breadth: <b class="num">${JarvisPlatform.f(prot.breadth, 1)}%</b></div>
+    <div class="sub">Sentiment: <b>${prot.sentiment || '—'}</b></div>
+    <div class="sub">BTC bias: <b>${prot.btc_bias || '—'}</b></div>`;
+
+  const inputs = mc.input_rows || Object.entries(mc.inputs || {}).map(([k, v]) => ({ label: k, score: v }));
+  JarvisPlatform.renderTable(document.getElementById('mc_inputs'), inputs, [
+    { key: 'label', align: 'l', fmt: (v, r) => v || r.key },
+    { key: 'score', fmt: (v) => JarvisPlatform.f(v, 1) },
+  ]);
+  document.getElementById('mc_rec').textContent = mc.capital_deploy_recommendation || '—';
+}
+
+JarvisPlatform.startPolling(() => JarvisPlatform.bootstrapLayer('/intel/api/investor/bundle', renderInvestor), 4000);
+</script>
+</body>
+</html>

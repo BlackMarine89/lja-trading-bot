@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "id": "demo_subscriber",
+      "name": "Demo Subscriber",
+      "role": "subscriber",
+      "token": "CHANGE_ME_SUBSCRIBER_TOKEN"
+    },
+    {
+      "id": "demo_client",
+      "name": "Demo Client",
+      "role": "client",
+      "token": "CHANGE_ME_CLIENT_TOKEN"
+    },
+    {
+      "id": "demo_admin",
+      "name": "Platform Admin",
+      "role": "admin",
+      "token": "CHANGE_ME_ADMIN_TOKEN"
+    }
+  ]
+}

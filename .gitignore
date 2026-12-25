@@ -1,0 +1,148 @@
+# Secrets — never commit
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime locks / PIDs
+.run/
+
+# Logs
+logs/
+*.log
+
+# macOS
+.DS_Store
+
+# Live trading state (exchange-linked; may contain position metadata)
+capital.json
+data/risk_state.json
+data/live_positions.json
+data/live_positions.json.*
+data/paper_positions.json
+data/position_runtime_state.json
+data/daily_summary.json
+data/runtime_state.json
+data/live/
+data/shadow/
+data/decision_traces/
+data/ml/*.jsonl
+data/ml_feature_snapshots.jsonl
+data/analytics/
+data/equity_curve.csv
+data/confidence_calibration.json
+data/trade_quality_memory.json
+data/pair_prediction_profile.json
+data/prediction_accuracy_log.jsonl
+data/backups/
+data/config_snapshot.json
+
+# Keep examples / read-only caches (negate ignores above if needed)
+!data/runtime_state.example.json
+!data/README.txt
+
+# ── Runtime / ML state (bot writes continuously — never commit) ───────────
+data/trades.jsonl
+data/trades.jsonl.*
+data/trade_history.json
+data/trade_history.csv
+data/trade_history.csv.*
+data/trade_exit_events.json
+data/trade_exit_events.json.*
+data/.trade_exit_events_*.tmp
+data/capital_accounting.json
+data/capital_accounting.json.*
+data/adaptive_feedback_state.json
+data/adaptive_feedback_state.json.*
+data/live_confidence_calibration.json
+data/shadow_confidence_calibration.json
+data/online_learning_state.json
+data/post_trade_analytics.json
+data/scanner_watchlist_state.json
+data/setup_clusters.json
+data/ml/*.json
+data/ml/*.json.bak*
+data/ml/*.jsonl
+data/ml/*.joblib
+data/ml/.rt_*.json
+data/ml/.shadow_pf_*.json
+data/ml_adaptive_weights.json
+data/ml_market_memory.json
+data/ml_trade_learning.jsonl
+data/ml_weekly_learning_summary.log.*
+data/ml_backup_pre_bybit/
+data/ml_backup_pre_bybit_*/
+data/confidence_calibration.json.bak*
+data/training/
+data/shadow_backup_pre_bybit/
+data/shadow_backup*/
+data/shadow_monitor_snapshots.json
+data/stablecoin_reserve.json
+data/trade_history.json.bak*
+data/*.bak*
+data/**/*.bak*
+data/runtime_state.json.bak
+data/risk_state.json.bak*
+data/ops/
+data/runtime/
+data/archive/
+data/auto_tune/
+data/dashboard/
+data/shared_learning/
+health/
+snapshots/
+capital_flow.csv
+capital.json.bak*
+*.bak.pre_*
+AUDIT_REPORT_*.md
+SHADOW_CONVERSION_AUDIT.md
+
+# PATCH-32 (18 Sep 2026)
+_hermes_tests/
+logs/structured/
+
+# ── T-E1 (20 Sep 2026): backup berisi kemungkinan kredensial ──
+.env.bak*
+.env.bak_*
+*.env.bak*
+# Backup patch (bukan kode produksi)
+*.bak_*
+*.bak
+*_backup_*
+# Berkas kerja agen
+.hermes_*
+_hermes_tests/downloads/
+data/brain/peer/
+
+# Semua varian .env (cadangan juga berisi kunci asli)
+.env.*
+!.env.example
+
+# Data & model: tidak pernah masuk repo publik
+data/**
+!data/README.txt
+!data/.gitkeep
+!data/platform/
+!data/platform/users.example.json
+!data/fed_macro_schedule.json
+models/
+*.gguf
+*.joblib
+
+# folder yang dibuat program saat berjalan
+/archive/
+/training/
